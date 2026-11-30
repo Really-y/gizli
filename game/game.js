@@ -52,8 +52,9 @@ function pine(seed, h) {
   const dark = ['#0f2a24', '#163a2e', '#1f4c38', '#2e6444', '#4a8250'];
   return sprite(w, h, (g, p) => {
     const cx = w >> 1;
-    for (let y = 0; y < h - 4; y++) {
-      const tier = (y % 7) / 7, base = (y / (h - 4)) * (w / 2);
+    const T = Math.max(7, h / 9 | 0), trunk = Math.max(5, h * .09 | 0);
+    for (let y = 0; y < h - trunk; y++) {
+      const tier = (y % T) / T, base = (y / (h - trunk)) * (w / 2);
       const half = Math.max(0, Math.round(base * (.55 + tier * .5) + (r() - .5)));
       for (let x = -half; x <= half; x++) {
         const side = (x + half) / (2 * half + 1);              // işıq sağdan
@@ -62,7 +63,7 @@ function pine(seed, h) {
         p(cx + x, y, dark[clamp(s, 0, 4)]);
       }
     }
-    for (let y = h - 5; y < h; y++) { p(cx, y, '#3a2618'); p(cx + 1, y, '#5a3c24'); }
+    for (let y = h - trunk - 1; y < h; y++) { p(cx - 1, y, '#24160e'); p(cx, y, '#3a2618'); p(cx + 1, y, '#5a3c24'); p(cx + 2, y, '#24160e'); }
   });
 }
 
@@ -80,25 +81,34 @@ function oak(seed, h) {
       p(x, y, best < .12 ? cols[0] : cols[v]);
     }
     const tx = w >> 1;
-    for (let y = Math.floor(h * .55); y < h; y++) { p(tx - 1, y, '#2e1e14'); p(tx, y, '#4a3020'); p(tx + 1, y, '#6a4628'); }
-    p(tx - 2, h - 1, '#2e1e14'); p(tx + 2, h - 1, '#4a3020');
+    const tw = Math.max(1, h / 30 | 0), tc = ['#2e1e14', '#3e2818', '#4a3020', '#5e3c26', '#6a4628'];
+    for (let y = Math.floor(h * .55); y < h; y++) {
+      const flare = y > h - 6 ? h - 6 - y + 0 : 0, ww = tw - flare;
+      for (let k = -ww; k <= ww; k++) p(tx + k, y, k === -ww ? tc[0] : k === ww ? tc[0] : tc[clamp(2 + Math.round(k / ww * 2), 1, 4)]);
+    }
   });
 }
 
 function palisade(n) {
-  return sprite(n * 4 + 1, 46, (g, p) => {
+  const SW = 7, HH = 78;
+  return sprite(n * SW + 1, HH, (g, p) => {
+    const col = ['#22140c', '#3e2616', '#5e3e26', '#7a5232', '#9a6a40'];
     for (let i = 0; i < n; i++) {
-      const x0 = i * 4, top = 3 + (i % 2);
-      for (let y = top; y < 46; y++) { p(x0, y, '#3a2418'); p(x0 + 1, y, '#7a5232'); p(x0 + 2, y, '#5e3e46'); p(x0 + 3, y, '#3a2418'); }
-      p(x0 + 1, top - 1, '#7a5232'); p(x0 + 2, top - 1, '#5e3e46'); p(x0 + 1, top - 2, '#9a6a40');
-      for (let y = top + 4; y < 46; y += 9) p(x0 + 1, y, '#9a6a40');
+      const x0 = i * SW, top = 5 + (i % 3) * 2;
+      for (let y = top; y < HH; y++) for (let k = 0; k < SW; k++) {
+        let c = k === 0 || k === SW - 1 ? 0 : k === 1 ? 3 : k === SW - 2 ? 1 : 2;
+        if (k > 0 && k < SW - 1 && hash(i * 977 + y * 13 + k) < .08) c = Math.max(1, c - 1);
+        p(x0 + k, y, col[c]);
+      }
+      for (let k = 1; k < SW - 1; k++) { const d = Math.abs(k - (SW - 1) / 2); for (let y = top - 4 + Math.round(d * 1.6); y < top; y++) p(x0 + k, y, col[k < SW / 2 ? 3 : 1]); }
+      p(x0 + 2, top - 3, col[4]);
     }
-    for (const y of [16, 33]) for (let x = 0; x < n * 4; x++) { p(x, y, '#2a1a12'); p(x, y + 1, '#6a4a2e'); }
+    for (const y of [24, 54]) for (let x = 0; x < n * SW; x++) { p(x, y - 1, '#1a0e08'); p(x, y, '#6a4a2e'); p(x, y + 1, '#8a6038'); p(x, y + 2, '#3e2616'); p(x, y + 3, '#1a0e08'); }
   });
 }
 
 function rock(seed) {
-  const r = rng(seed), w = 7 + (r() * 6 | 0), h = 4 + (r() * 3 | 0);
+  const r = rng(seed), w = 12 + (r() * 12 | 0), h = 6 + (r() * 6 | 0);
   return sprite(w, h, (g, p) => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const d = Math.hypot((x - w / 2 + .5) / (w / 2), (y - h + .5) / h);
@@ -109,29 +119,34 @@ function rock(seed) {
 }
 
 function banner() {
-  return sprite(10, 34, (g, p) => {
-    for (let y = 0; y < 34; y++) { p(1, y, '#4a3020'); p(2, y, '#7a5232'); }
-    p(1, 0, '#f2c040'); p(2, 0, '#ffe080');
-    for (let y = 2; y < 15; y++) for (let x = 3; x < 10; x++) {
-      if (y > 11 && x > 5 + (13 - y)) continue;
-      p(x, y, x === 3 ? '#7a1a2e' : (y < 4 ? '#e85050' : '#b8283a'));
+  const PH = 96, FW_ = 18, FH_ = 30;
+  return sprite(FW_ + 5, PH, (g, p) => {
+    for (let y = 0; y < PH; y++) { p(1, y, '#2a1a10'); p(2, y, '#7a5232'); p(3, y, '#4a3020'); }
+    for (const [x, y, c] of [[1, 0, '#c48a2a'], [2, 0, '#f2cc5c'], [3, 0, '#c48a2a'], [2, -1, '#f2cc5c']]) if (y >= 0) p(x, y, c);
+    for (let y = 3; y < 3 + FH_; y++) for (let x = 4; x < 4 + FW_; x++) {
+      const yy = y - 3, xx = x - 4, notch = yy > FH_ - 7 && Math.abs(xx - FW_ / 2) < (yy - (FH_ - 7)) * 1.2;
+      if (notch) continue;
+      const wave = Math.sin(xx * .5) > .4 ? 1 : 0;
+      p(x, y, xx === 0 ? '#4a0e1e' : yy === 0 ? '#e85050' : wave ? '#8a1c2e' : '#b8283a');
     }
-    p(6, 6, '#f2c040'); p(5, 7, '#f2c040'); p(6, 7, '#ffe080'); p(7, 7, '#f2c040'); p(6, 8, '#f2c040');
+    for (let y = 9; y < 19; y++) p(12, y, '#f2c040');           // qızıl xaç / emblem
+    for (let x = 8; x < 17; x++) p(x, 13, '#f2c040');
+    p(12, 12, '#ffe080'); p(11, 13, '#ffe080');
   });
 }
 
 // ---------- dünya obyektləri ----------
 const R = rng(7);
 const props = [];
-for (let x = -900; x < 900; x += 18 + R() * 34) {
-  if (Math.abs(x) < 170) continue;
+for (let x = -1100; x < 1100; x += 26 + R() * 46) {
+  if (Math.abs(x) < 210) continue;
   const big = R() < .6;
-  props.push({ x: x | 0, img: big ? pine(x * 13 | 0, 48 + (R() * 34 | 0)) : oak(x * 7 | 0, 38 + (R() * 18 | 0)), back: R() < .5 });
+  props.push({ x: x | 0, img: big ? pine(x * 13 | 0, 120 + (R() * 70 | 0)) : oak(x * 7 | 0, 86 + (R() * 40 | 0)), back: R() < .5 });
 }
 for (let i = 0; i < 14; i++) props.push({ x: (R() * 1200 - 600) | 0, img: rock(i + 3), back: false });
-props.push({ x: -160, img: palisade(8), back: false });
-props.push({ x: 128, img: palisade(8), back: false });
-props.push({ x: 40, img: banner(), back: false });
+props.push({ x: -200, img: palisade(9), back: false });
+props.push({ x: 140, img: palisade(9), back: false });
+props.push({ x: -95, img: banner(), back: false });
 props.sort((a, b) => (b.back - a.back));
 
 const stars = []; { const r = rng(99); for (let i = 0; i < 160; i++) stars.push([r() * W | 0, r() * 150 | 0, r()]); }
@@ -142,6 +157,8 @@ const sparks = [];
 const KDIR = '../assets/third_party/luizmelo-medieval-king/';
 const kingIdle = new Image(); kingIdle.src = KDIR + 'Idle.png';
 const kingRun = new Image(); kingRun.src = KDIR + 'Run.png';
+const kcv = document.createElement('canvas'); kcv.width = kcv.height = 155;
+const kctx = kcv.getContext('2d'); kctx.imageSmoothingEnabled = false;
 
 // ---------- vəziyyət ----------
 const keys = {};
@@ -297,16 +314,30 @@ function render(P, moving) {
     wctx.filter = 'none';
   }
   drawFire(wctx);
-  // hökmdar
+  // hökmdar – yer kölgəsi + səhnənin işığına görə rəng uyğunlaşdırması
   {
     const img = moving ? kingRun : kingIdle, n = moving ? 8 : 6, FW = 155, FOOT = 116;
     if (img.complete && img.naturalWidth) {
       const f = moving ? Math.floor(dist / 7) % n : Math.floor(time * 7) % n;
       const sx = Math.round(px_ - camI) - 77, sy = GROUND - FOOT + 1;
-      wctx.save();
-      if (face < 0) { wctx.translate(sx + FW, 0); wctx.scale(-1, 1); wctx.drawImage(img, f * FW, 0, FW, FW, 0, sy, FW, FW); }
-      else wctx.drawImage(img, f * FW, 0, FW, FW, sx, sy, FW, FW);
-      wctx.restore();
+      wctx.fillStyle = 'rgba(10,8,20,.35)';
+      for (let i = 0; i < 3; i++) { const w = 30 - i * 8; wctx.fillRect(Math.round(px_ - camI) - w / 2 | 0, GROUND - 1 + (i === 0 ? 1 : 0), w, 1 + (i === 0 ? 0 : 1)); }
+      kctx.clearRect(0, 0, FW, FW);
+      kctx.globalCompositeOperation = 'source-over';
+      if (face < 0) { kctx.save(); kctx.translate(FW, 0); kctx.scale(-1, 1); kctx.drawImage(img, f * FW, 0, FW, FW, 0, 0, FW, FW); kctx.restore(); }
+      else kctx.drawImage(img, f * FW, 0, FW, FW, 0, 0, FW, FW);
+      kctx.globalCompositeOperation = 'source-atop';
+      const grade = mix(P.bot, P.far, .5);                       // səmanın rəngi personaja düşür
+      kctx.fillStyle = `rgba(${grade.map(v => v | 0).join(',')},${.16 + P.dark * .12})`; kctx.fillRect(0, 0, FW, FW);
+      const near = clamp(1 - Math.abs(px_ - FIRE_X) / 110, 0, 1) * P.dark;   // tonqal tərəfdən isti işıq
+      if (near > 0) {
+        const fromLeft = FIRE_X < px_;
+        const gr = kctx.createLinearGradient(fromLeft ? 50 : 105, 0, fromLeft ? 80 : 75, 0);
+        gr.addColorStop(0, `rgba(255,140,50,${.45 * near})`); gr.addColorStop(1, 'rgba(255,140,50,0)');
+        kctx.fillStyle = gr; kctx.fillRect(0, 0, FW, FW);
+      }
+      kctx.globalCompositeOperation = 'source-over';
+      wctx.drawImage(kcv, sx, sy);
     }
   }
   drawLight(P);
