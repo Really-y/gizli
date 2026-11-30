@@ -1,6 +1,6 @@
 // Krallıq səhnəsi – piksel-art atmosfer demosu (orijinal, prosedural)
 'use strict';
-const W = 320, H = 180, GROUND = 132, WATER = 142;
+const W = 480, H = 270, GROUND = 200, WATER = 214;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const world = document.createElement('canvas'); world.width = W; world.height = H;
@@ -86,14 +86,14 @@ function oak(seed, h) {
 }
 
 function palisade(n) {
-  return sprite(n * 4 + 1, 26, (g, p) => {
+  return sprite(n * 4 + 1, 46, (g, p) => {
     for (let i = 0; i < n; i++) {
       const x0 = i * 4, top = 3 + (i % 2);
-      for (let y = top; y < 26; y++) { p(x0, y, '#3a2418'); p(x0 + 1, y, '#7a5232'); p(x0 + 2, y, '#5e3e26'); p(x0 + 3, y, '#3a2418'); }
-      p(x0 + 1, top - 1, '#7a5232'); p(x0 + 2, top - 1, '#5e3e26'); p(x0 + 1, top - 2, '#9a6a40');
-      for (let y = top + 4; y < 26; y += 7) p(x0 + 1, y, '#9a6a40');
+      for (let y = top; y < 46; y++) { p(x0, y, '#3a2418'); p(x0 + 1, y, '#7a5232'); p(x0 + 2, y, '#5e3e46'); p(x0 + 3, y, '#3a2418'); }
+      p(x0 + 1, top - 1, '#7a5232'); p(x0 + 2, top - 1, '#5e3e46'); p(x0 + 1, top - 2, '#9a6a40');
+      for (let y = top + 4; y < 46; y += 9) p(x0 + 1, y, '#9a6a40');
     }
-    for (const y of [10, 19]) for (let x = 0; x < n * 4; x++) { p(x, y, '#2a1a12'); p(x, y + 1, '#6a4a2e'); }
+    for (const y of [16, 33]) for (let x = 0; x < n * 4; x++) { p(x, y, '#2a1a12'); p(x, y + 1, '#6a4a2e'); }
   });
 }
 
@@ -123,23 +123,25 @@ function banner() {
 // ---------- dünya obyektləri ----------
 const R = rng(7);
 const props = [];
-for (let x = -700; x < 700; x += 14 + R() * 26) {
-  if (Math.abs(x) < 120) continue;
+for (let x = -900; x < 900; x += 18 + R() * 34) {
+  if (Math.abs(x) < 170) continue;
   const big = R() < .6;
-  props.push({ x: x | 0, img: big ? pine(x * 13 | 0, 30 + (R() * 22 | 0)) : oak(x * 7 | 0, 24 + (R() * 12 | 0)), back: R() < .5 });
+  props.push({ x: x | 0, img: big ? pine(x * 13 | 0, 48 + (R() * 34 | 0)) : oak(x * 7 | 0, 38 + (R() * 18 | 0)), back: R() < .5 });
 }
 for (let i = 0; i < 14; i++) props.push({ x: (R() * 1200 - 600) | 0, img: rock(i + 3), back: false });
-props.push({ x: -112, img: palisade(6), back: false });
-props.push({ x: 88, img: palisade(6), back: false });
-props.push({ x: 22, img: banner(), back: false });
+props.push({ x: -160, img: palisade(8), back: false });
+props.push({ x: 128, img: palisade(8), back: false });
+props.push({ x: 40, img: banner(), back: false });
 props.sort((a, b) => (b.back - a.back));
 
-const stars = []; { const r = rng(99); for (let i = 0; i < 90; i++) stars.push([r() * W | 0, r() * 100 | 0, r()]); }
-const flies = []; { const r = rng(5); for (let i = 0; i < 26; i++) flies.push({ x: r() * 1000 - 500, y: 95 + r() * 32, p: r() * 9 }); }
+const stars = []; { const r = rng(99); for (let i = 0; i < 160; i++) stars.push([r() * W | 0, r() * 150 | 0, r()]); }
+const flies = []; { const r = rng(5); for (let i = 0; i < 26; i++) flies.push({ x: r() * 1000 - 500, y: 140 + r() * 50, p: r() * 9 }); }
 const sparks = [];
 
-// hökmdar sprite-ı (əl ilə çəkilmiş 32x32 yeriş vərəqi)
-const ruler = new Image(); ruler.src = '../assets/king/king_walk_sheet.png';
+// hökmdar: LuizMelo "Medieval King Pack" (CC0) – Idle 6 kadr, Run 8 kadr, 155x155, ayaq y=116
+const KDIR = '../assets/third_party/luizmelo-medieval-king/';
+const kingIdle = new Image(); kingIdle.src = KDIR + 'Idle.png';
+const kingRun = new Image(); kingRun.src = KDIR + 'Run.png';
 
 // ---------- vəziyyət ----------
 const keys = {};
@@ -155,7 +157,7 @@ function drawBackground(P) {
   // səma – dithered zolaqlar
   const steps = 9;
   for (let y = 0; y < GROUND; y++) {
-    const f = clamp(y / 118, 0, 1) * steps, i = Math.floor(f), fr = f - i;
+    const f = clamp(y / 178, 0, 1) * steps, i = Math.floor(f), fr = f - i;
     const c0 = mix(P.top, P.bot, i / steps), c1 = mix(P.top, P.bot, Math.min(i + 1, steps) / steps);
     for (let x = 0; x < W; x++) put(x, y, dith(x, y) < fr ? c1 : c0);
   }
@@ -169,7 +171,7 @@ function drawBackground(P) {
   const sunP = (tod - .22) / .56, moonP = ((tod + .5) % 1 - .22) / .56;
   const disc = (p, rad, col, glow) => {
     if (p < 0 || p > 1) return;
-    const cx = 30 + p * (W - 60), cy = 112 - Math.sin(Math.PI * p) * 84;
+    const cx = 45 + p * (W - 90), cy = 168 - Math.sin(Math.PI * p) * 126;
     for (let y = -rad * 3; y <= rad * 3; y++) for (let x = -rad * 3; x <= rad * 3; x++) {
       const X = cx + x | 0, Y = cy + y | 0; if (X < 0 || X >= W || Y < 0 || Y >= GROUND) continue;
       const d = Math.hypot(x, y);
@@ -178,8 +180,8 @@ function drawBackground(P) {
       else if (d < rad * 2.6 && dith(X, Y) < glow * (1 - (d - rad) / (rad * 1.6))) put(X, Y, mix(under, col, .35));
     }
   };
-  disc(sunP, 7, [255, 236, 170], .8);
-  disc(moonP, 5, [226, 230, 255], .5);
+  disc(sunP, 10, [255, 236, 170], .8);
+  disc(moonP, 7, [226, 230, 255], .5);
 
   // dağ qatları
   const layer = (par, base, amp, freq, col, rim, oct) => {
@@ -191,21 +193,21 @@ function drawBackground(P) {
     }
   };
   const sunCol = mix(P.bot, [255, 255, 255], .2);
-  layer(.08, 96, 60, .012, P.far, mix(P.far, sunCol, .35), 4);
+  layer(.08, 144, 90, .008, P.far, mix(P.far, sunCol, .35), 4);
   // duman zolağı
-  for (let y = 96; y < GROUND; y++) for (let x = 0; x < W; x++) {
-    const a = clamp((y - 96) / 36, 0, 1) * .3; if (dith(x + (time * 4 | 0), y) < a) put(x, y, mix(P.far, P.fog, .5));
+  for (let y = 144; y < GROUND; y++) for (let x = 0; x < W; x++) {
+    const a = clamp((y - 144) / 54, 0, 1) * .3; if (dith(x + (time * 4 | 0), y) < a) put(x, y, mix(P.far, P.fog, .5));
   }
-  layer(.22, 112, 40, .02, P.mid, mix(P.mid, sunCol, .3), 3);
+  layer(.22, 168, 60, .013, P.mid, mix(P.mid, sunCol, .3), 3);
   // uzaq meşə siluetləri (şam zirvələri)
   for (let x = 0; x < W; x++) {
-    const wx = x + cam * .45, cell = Math.floor(wx / 6), cx = cell * 6 + 3;
-    const th = 12 + hash(cell) * 14, dx = Math.abs(wx - cx);
-    const h = Math.round(GROUND - 6 - fbm(wx * .015, 2) * 10 - Math.max(0, th - dx * 3.2));
+    const wx = x + cam * .45, cell = Math.floor(wx / 9), cx = cell * 9 + 4;
+    const th = 18 + hash(cell) * 21, dx = Math.abs(wx - cx);
+    const h = Math.round(GROUND - 9 - fbm(wx * .01, 2) * 15 - Math.max(0, th - dx * 3.2));
     for (let y = Math.max(0, h); y < GROUND; y++) put(x, y, P.forest);
   }
-  for (let y = GROUND - 14; y < GROUND; y++) for (let x = 0; x < W; x++) {
-    if (dith(x - (time * 6 | 0), y) < (y - (GROUND - 14)) / 14 * .25) put(x, y, mix(P.forest, P.fog, .35));
+  for (let y = GROUND - 21; y < GROUND; y++) for (let x = 0; x < W; x++) {
+    if (dith(x - (time * 6 | 0), y) < (y - (GROUND - 21)) / 21 * .25) put(x, y, mix(P.forest, P.fog, .35));
   }
   // torpaq
   for (let x = 0; x < W; x++) {
@@ -224,19 +226,21 @@ function drawBackground(P) {
 // ---------- tonqal ----------
 const FIRE_X = 0;
 function fire(dt) {
-  for (let i = 0; i < 3; i++) sparks.push({ x: FIRE_X + (Math.random() - .5) * 6, y: GROUND - 2, vx: (Math.random() - .5) * 6, vy: -14 - Math.random() * 22, l: 1 });
+  for (let i = 0; i < 7; i++) sparks.push({ x: FIRE_X + (Math.random() - .5) * 12, y: GROUND - 3, vx: (Math.random() - .5) * 8, vy: -20 - Math.random() * 34, l: 1 });
   for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * (1.6 + Math.random()); s.vx += Math.sin(time * 5 + s.y) * dt * 8; }
   while (sparks.length && sparks[0].l <= 0) sparks.shift();
 }
 function drawFire(g) {
   const sx = FIRE_X - cam | 0;
   // odun
-  g.fillStyle = '#3a2418'; g.fillRect(sx - 7, GROUND - 2, 14, 2);
-  g.fillStyle = '#6a4228'; g.fillRect(sx - 6, GROUND - 3, 5, 1); g.fillRect(sx + 2, GROUND - 3, 5, 1);
-  g.fillStyle = '#5e5e6e'; for (const o of [-9, -8, 8, 9]) g.fillRect(sx + o, GROUND - 1, 1, 1);
+  g.fillStyle = '#2a1810'; g.fillRect(sx - 11, GROUND - 3, 22, 3);
+  g.fillStyle = '#6a4228'; g.fillRect(sx - 10, GROUND - 4, 9, 2); g.fillRect(sx + 2, GROUND - 4, 9, 2);
+  g.fillStyle = '#8a5a34'; g.fillRect(sx - 9, GROUND - 4, 7, 1); g.fillRect(sx + 3, GROUND - 4, 7, 1);
+  g.fillStyle = '#5e5e6e'; for (const o of [-15, -13, 12, 14]) g.fillRect(sx + o, GROUND - 2, 2, 2);
+  g.fillStyle = '#8a8a96'; for (const o of [-14, 13]) g.fillRect(sx + o, GROUND - 2, 1, 1);
   for (const s of sparks) {
     const c = s.l > .75 ? '#fff4b0' : s.l > .5 ? '#ffc040' : s.l > .3 ? '#f06a28' : s.l > .12 ? '#a02a2a' : '#4a3a44';
-    g.fillStyle = c; g.fillRect(s.x - cam | 0, s.y | 0, 1, 1);
+    g.fillStyle = c; const sz = s.l > .55 ? 2 : 1; g.fillRect(s.x - cam | 0, s.y | 0, sz, sz);
   }
 }
 
@@ -250,13 +254,13 @@ function drawLight(P) {
   const fx = FIRE_X - cam, fy = GROUND - 6, flick = Math.sin(time * 13) * 1.5 + Math.sin(time * 7.3) * 1.2;
   for (let i = 0; i < 6; i++) {            // pilləli işıq halqaları – piksel görünüşü üçün
     lctx.fillStyle = `rgba(0,0,0,${.22})`;
-    pixelCircle(lctx, fx, fy, 60 - i * 9 + flick);
+    pixelCircle(lctx, fx, fy, 90 - i * 13 + flick);
   }
   for (const f of flies) { const fxx = f.x - cam; if (fxx > -10 && fxx < W + 10) { lctx.fillStyle = 'rgba(0,0,0,.35)'; pixelCircle(lctx, fxx, f.y + Math.sin(time + f.p) * 3, 3); } }
   wctx.drawImage(light, 0, 0);
   // isti parıltı
   wctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 4; i++) { wctx.fillStyle = `rgba(90,40,8,${.06 * P.dark * 1.5})`; pixelCircle(wctx, fx, fy, 46 - i * 10 + flick); }
+  for (let i = 0; i < 4; i++) { wctx.fillStyle = `rgba(90,40,8,${.06 * P.dark * 1.5})`; pixelCircle(wctx, fx, fy, 68 - i * 15 + flick); }
   wctx.globalCompositeOperation = 'source-over';
 }
 function pixelCircle(g, cx, cy, r) {
@@ -272,7 +276,7 @@ function frame(now) {
 
   let mv = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0);
   if (auto) mv = 1;
-  if (mv) { face = mv; px_ += mv * 26 * dt; dist += 26 * dt; }
+  if (mv) { face = mv; px_ += mv * 34 * dt; dist += 34 * dt; }
   cam += ((px_ - W / 2) - cam) * Math.min(1, dt * 3);
   const P = palette(tod);
   fire(dt);
@@ -294,13 +298,16 @@ function render(P, moving) {
   }
   drawFire(wctx);
   // hökmdar
-  if (ruler.complete && ruler.naturalWidth) {
-    const FW = 44, FH = 56, f = moving ? (Math.floor(dist / 4) % 6) : 0;
-    const sx = Math.round(px_ - camI) - 22;
-    wctx.save();
-    if (face < 0) { wctx.translate(sx + FW, 0); wctx.scale(-1, 1); wctx.drawImage(ruler, f * FW, 0, FW, FH, 0, GROUND - 53, FW, FH); }
-    else wctx.drawImage(ruler, f * FW, 0, FW, FH, sx, GROUND - 53, FW, FH);
-    wctx.restore();
+  {
+    const img = moving ? kingRun : kingIdle, n = moving ? 8 : 6, FW = 155, FOOT = 116;
+    if (img.complete && img.naturalWidth) {
+      const f = moving ? Math.floor(dist / 7) % n : Math.floor(time * 7) % n;
+      const sx = Math.round(px_ - camI) - 77, sy = GROUND - FOOT + 1;
+      wctx.save();
+      if (face < 0) { wctx.translate(sx + FW, 0); wctx.scale(-1, 1); wctx.drawImage(img, f * FW, 0, FW, FW, 0, sy, FW, FW); }
+      else wctx.drawImage(img, f * FW, 0, FW, FW, sx, sy, FW, FW);
+      wctx.restore();
+    }
   }
   drawLight(P);
   // atəşböcəkləri
@@ -319,7 +326,7 @@ function render(P, moving) {
   ctx.fillStyle = `rgba(${wcol.map(v => v | 0).join(',')},.38)`; ctx.fillRect(0, WATER, W, H - WATER);
   // su parıltıları
   ctx.fillStyle = `rgba(255,255,255,${.25 + (1 - P.dark) * .2})`;
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 40; i++) {
     const y = WATER + 2 + (hash(i * 5) * (H - WATER - 3) | 0);
     const x = ((hash(i * 11) * 400 - cam * 1.1 + Math.sin(time + i) * 4) % W + W) % W | 0;
     if (Math.sin(time * 1.7 + i * 2) > .3) ctx.fillRect(x, y, 2 + (i % 3), 1);
