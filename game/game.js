@@ -139,7 +139,7 @@ const flies = []; { const r = rng(5); for (let i = 0; i < 26; i++) flies.push({ 
 const sparks = [];
 
 // hökmdar sprite-ı (əl ilə çəkilmiş 32x32 yeriş vərəqi)
-const ruler = new Image(); ruler.src = '../assets/compare/hand_walk_sheet.png';
+const ruler = new Image(); ruler.src = '../assets/king/king_walk_sheet.png';
 
 // ---------- vəziyyət ----------
 const keys = {};
@@ -295,11 +295,11 @@ function render(P, moving) {
   drawFire(wctx);
   // hökmdar
   if (ruler.complete && ruler.naturalWidth) {
-    const f = moving ? (Math.floor(dist / 5) % 4) : 0;
-    const sx = Math.round(px_ - camI) - 16;
+    const FW = 44, FH = 56, f = moving ? (Math.floor(dist / 4) % 6) : 0;
+    const sx = Math.round(px_ - camI) - 22;
     wctx.save();
-    if (face < 0) { wctx.translate(sx + 32, 0); wctx.scale(-1, 1); wctx.drawImage(ruler, f * 32, 0, 32, 32, 0, GROUND - 31, 32, 32); }
-    else wctx.drawImage(ruler, f * 32, 0, 32, 32, sx, GROUND - 31, 32, 32);
+    if (face < 0) { wctx.translate(sx + FW, 0); wctx.scale(-1, 1); wctx.drawImage(ruler, f * FW, 0, FW, FH, 0, GROUND - 53, FW, FH); }
+    else wctx.drawImage(ruler, f * FW, 0, FW, FH, sx, GROUND - 53, FW, FH);
     wctx.restore();
   }
   drawLight(P);
